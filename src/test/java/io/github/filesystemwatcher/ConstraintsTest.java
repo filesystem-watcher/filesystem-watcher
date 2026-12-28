@@ -172,4 +172,12 @@ class ConstraintsTest {
 			monitor.stopWatching();
 		}
 	}
+
+	@Test
+	void shouldNotMatchFileTypeOfFileThatNoLongerExists(@TempDir Path directory) {
+		FilesystemConstraints constraints = FilesystemConstraints.DEFAULT.withFileTypes(Arrays.asList(FilesystemConstraints.FileType.REGULAR));
+		FilesystemEvent vanishedFile = FilesystemEvent.of(directory.resolve("vanished.txt"), FilesystemEventType.CREATED);
+
+		Assertions.assertThat(constraints.test(vanishedFile)).isFalse();
+	}
 }

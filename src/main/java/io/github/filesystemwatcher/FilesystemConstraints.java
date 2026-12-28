@@ -9,10 +9,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
@@ -48,8 +50,11 @@ public class FilesystemConstraints implements Predicate<FilesystemEvent> {
     public boolean test(FilesystemEvent event) {
         Path path = event.getPath();
         if (!fileTypes.isEmpty() && event.getEventType() != DELETED) {
-            BasicFileAttributes fileAttributes = readAttributes(path);
-            if (fileTypes.stream().noneMatch(fileType -> fileType.predicate.test(fileAttributes))) {
+            Optional<BasicFileAttributes> fileAttributes = readAttributesIfExists(path);
+            if (!fileAttributes.isPresent()) {
+                return false;
+            }
+            if (fileTypes.stream().noneMatch(fileType -> fileType.predicate.test(fileAttributes.get()))) {
                 return false;
             }
         }
@@ -73,9 +78,11 @@ public class FilesystemConstraints implements Predicate<FilesystemEvent> {
         return DEFAULT.withRecursive(isRecursive);
     }
 
-    private BasicFileAttributes readAttributes(Path path) {
+    private Optional<BasicFileAttributes> readAttributesIfExists(Path path) {
         try {
-            return Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            return Optional.of(Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS));
+        } catch (NoSuchFileException e) {
+            return Optional.empty();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
