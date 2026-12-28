@@ -20,7 +20,7 @@ Requires Java 8 or newer. Add the dependency:
 <dependency>
     <groupId>io.github.filesystem-watcher</groupId>
     <artifactId>filesystem-watcher</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
 </dependency>
 ```
 
@@ -50,13 +50,13 @@ Push a tag `vX.Y.Z`. GitHub Actions runs the full test matrix and, if it passes,
 
 ## Changelog
 
-### Unreleased
+### 1.1.0
 1. A file that disappears before its file-type check is skipped instead of logged as `ERROR`.
 1. Thread names are unique when threads are created concurrently.
 1. A monitor can be started again after `stopWatching()`, and stopping one that never started does nothing.
 
 ### 1.0.0
-1. Runs on Java 8 and newer. This is the last release supporting Java 8.
+1. Runs on Java 8 and newer.
 1. Builds on JDK 17 and newer. The only runtime dependency is `slf4j-api`.
 1. No compile-time use of internal JDK API (`com.sun.nio.file`).
 1. Per-event log messages moved to `debug`.
