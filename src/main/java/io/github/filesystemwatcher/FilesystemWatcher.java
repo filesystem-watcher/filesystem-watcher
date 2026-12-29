@@ -50,9 +50,19 @@ public class FilesystemWatcher implements FilesystemNotifier {
 
     @Override
     public void startWatching() {
-        startWatching(watchedPath);
-        consumer = consumersExecutor.submit(this::consumeEvents);
-        producer = producersExecutor.submit(this::produceEvents);
+        try {
+            startWatching(watchedPath);
+            consumer = consumersExecutor.submit(this::consumeEvents);
+            producer = producersExecutor.submit(this::produceEvents);
+        } catch (RuntimeException | Error failure) {
+            // A watch key or the consumer may already be active.
+            try {
+                stopWatching();
+            } catch (RuntimeException | Error cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
     }
 
     @Override
@@ -60,9 +70,15 @@ public class FilesystemWatcher implements FilesystemNotifier {
         try {
             watchableUtility.closeWatchService();
         } finally {
-            blockingQueue.clear();
-            producersExecutor.shutdownNow();
-            consumersExecutor.shutdownNow();
+            try {
+                producersExecutor.shutdownNow();
+            } finally {
+                try {
+                    consumersExecutor.shutdownNow();
+                } finally {
+                    blockingQueue.clear();
+                }
+            }
         }
     }
 
