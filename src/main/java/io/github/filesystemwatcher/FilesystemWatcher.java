@@ -256,8 +256,7 @@ public class FilesystemWatcher implements FilesystemNotifier {
 
     @Value
     private static class WatchableUtility {
-        private static final WatchEvent.Kind[] ALL_EVENT_KINDS =
-                new WatchEvent.Kind[] {ENTRY_CREATE, ENTRY_DELETE, ENTRY_MODIFY, OVERFLOW};
+        private static final WatchEvent.Kind[] ALL_EVENT_KINDS = {ENTRY_CREATE, ENTRY_DELETE, ENTRY_MODIFY, OVERFLOW};
         private static final WatchEvent.Modifier[] FASTER_POLLING_ON_OLDER_JDKS = fasterPollingOnOlderJdks();
 
         private final WatchService watchService = createWatchService();

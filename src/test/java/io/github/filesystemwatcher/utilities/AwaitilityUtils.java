@@ -32,7 +32,9 @@ public class AwaitilityUtils {
     private static void await(Supplier<String> description, Callable<Boolean> condition) {
         ConditionEvaluationListener<Boolean> listener = new ConditionEvaluationListener<Boolean>() {
             @Override
-            public void conditionEvaluated(EvaluatedCondition condition) {}
+            public void conditionEvaluated(EvaluatedCondition condition) {
+                // Only timeouts are worth logging.
+            }
 
             @Override
             public void onTimeout(TimeoutEvent timeoutEvent) {
