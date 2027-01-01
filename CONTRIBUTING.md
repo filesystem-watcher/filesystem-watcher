@@ -1,21 +1,36 @@
-#Contribution Guidelines
+# Contributing
 
-TODO
+Bug reports, fixes and improvements are welcome.
 
-##Cheat sheet
+- For anything bigger than a small fix, open an issue first so we can agree on the approach.
+- Found a security problem? Don't open a public issue, see [SECURITY.md](SECURITY.md).
+- Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-###Creating Travis CI secrets  
+## Build
+
+Building needs JDK 17 or newer. The library itself runs on Java 8 and newer.
 
 ```bash
-gpg --export-secret-key KEY_NAME > signing_key.gpg
-
-travis login
-travis encrypt GPG_PASSPHRASE="foobar" --add
-travis encrypt OSSRH_USERNAME="foobar" --add
-travis encrypt OSSRH_PASSWORD="foobar" --add
-travis encrypt-file signing_key.gpg --add
-
-rm signing_key.gpg
+./mvnw verify          # compile, test and check formatting
+./mvnw spotless:apply  # fix formatting
 ```
 
+On Windows, use `mvnw.cmd`.
 
+## Tests
+
+- A fix comes with a test that fails without it.
+- Use JUnit 5, AssertJ for assertions and Awaitility for waiting. Don't use `Thread.sleep`.
+- Filesystem events differ between operating systems and JDKs. CI runs Linux, macOS and Windows on JDK 8, 11 and 21.
+
+## Pull requests
+
+- One change per pull request, explaining what changes and why.
+- Run `./mvnw verify` before opening it.
+- CI and SonarCloud must pass.
+
+By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).
+
+## Releasing (maintainers)
+
+Push a tag `vX.Y.Z`. GitHub Actions runs the full test matrix and, if it passes, publishes version `X.Y.Z` to Maven Central.
