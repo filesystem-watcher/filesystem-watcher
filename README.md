@@ -44,9 +44,9 @@ Constraints are optional and can filter by file name, pattern or file type.
 On macOS with Java 8, file times have one-second precision, so a change made within the same second
 as the previous one may not be reported as `MODIFIED`. Java 10 and newer don't have this limit.
 
-## Releasing
+## Contributing
 
-Push a tag `vX.Y.Z`. GitHub Actions runs the full test matrix and, if it passes, publishes version `X.Y.Z` to Maven Central.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## Changelog
 
