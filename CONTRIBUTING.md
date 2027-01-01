@@ -31,14 +31,6 @@ On Windows, use `mvnw.cmd`.
 
 By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).
 
-## Git blame
-
-The code was reformatted once. To hide that commit from `git blame` (GitHub already does):
-
-```bash
-git config blame.ignoreRevsFile .git-blame-ignore-revs
-```
-
 ## Releasing (maintainers)
 
 Push a tag `vX.Y.Z`. GitHub Actions runs the full test matrix and, if it passes, publishes version `X.Y.Z` to Maven Central.
