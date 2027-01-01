@@ -21,7 +21,8 @@ On Windows, use `mvnw.cmd`.
 
 - A fix comes with a test that fails without it.
 - Use JUnit 5, AssertJ for assertions and Awaitility for waiting. Don't use `Thread.sleep`.
-- Filesystem events differ between operating systems and JDKs. CI runs Linux, macOS and Windows on JDK 8, 11 and 21.
+- Filesystem events differ between operating systems and JDKs. CI builds on JDK 21 and runs the tests on Linux, macOS and Windows with JDK 8, 11 and 21.
+- To run the tests on another JDK locally, use `./mvnw verify -Djvm=/path/to/jdk/bin/java`.
 
 ## Pull requests
 
