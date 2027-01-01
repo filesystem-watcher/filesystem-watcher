@@ -4,13 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # Major versions often drop Java 8 (JUnit 6, for example), so those are upgraded by hand.
-    ignore:
-      - dependency-name: "*"
-        update-types: [version-update:semver-major]
     groups:
+      # Majors come as separate pull requests, so one that drops Java 8 doesn't block the rest.
       maven:
         patterns: ["*"]
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
