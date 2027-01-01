@@ -27,7 +27,6 @@ On Windows, use `mvnw.cmd`.
 
 - One change per pull request, explaining what changes and why.
 - Run `./mvnw verify` before opening it.
-- For changes users will notice, add a line under "Unreleased" in the [changelog](README.md#changelog).
 - CI and SonarCloud must pass.
 
 By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).
