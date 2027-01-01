@@ -50,9 +50,24 @@ public class FilesystemWatcher implements FilesystemNotifier {
 
     @Override
     public void startWatching() {
-        startWatching(watchedPath);
-        consumer = consumersExecutor.submit(this::consumeEvents);
-        producer = producersExecutor.submit(this::produceEvents);
+        try (Startup startup = new Startup()) {
+            startWatching(watchedPath);
+            consumer = consumersExecutor.submit(this::consumeEvents);
+            producer = producersExecutor.submit(this::produceEvents);
+            startup.completed = true;
+        }
+    }
+
+    // Try-with-resources keeps any cleanup failure suppressed on the startup failure.
+    private final class Startup implements AutoCloseable {
+        private boolean completed;
+
+        @Override
+        public void close() {
+            if (!completed) {
+                stopWatching();
+            }
+        }
     }
 
     @Override
@@ -60,9 +75,15 @@ public class FilesystemWatcher implements FilesystemNotifier {
         try {
             watchableUtility.closeWatchService();
         } finally {
-            blockingQueue.clear();
-            producersExecutor.shutdownNow();
-            consumersExecutor.shutdownNow();
+            try {
+                producersExecutor.shutdownNow();
+            } finally {
+                try {
+                    consumersExecutor.shutdownNow();
+                } finally {
+                    blockingQueue.clear();
+                }
+            }
         }
     }
 

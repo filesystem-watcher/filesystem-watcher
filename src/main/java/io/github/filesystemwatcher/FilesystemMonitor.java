@@ -32,7 +32,21 @@ public class FilesystemMonitor implements FilesystemNotifier {
         if (previous != null) {
             previous.stop();
         }
-        started.start();
+        try {
+            started.start();
+        } catch (RuntimeException startFailure) {
+            watching.compareAndSet(started, null);
+            stopAfterFailedStart(started, startFailure);
+            throw startFailure;
+        }
+    }
+
+    private static void stopAfterFailedStart(Watching started, RuntimeException startFailure) {
+        try {
+            started.stop();
+        } catch (RuntimeException stopFailure) {
+            startFailure.addSuppressed(stopFailure);
+        }
     }
 
     @Override
