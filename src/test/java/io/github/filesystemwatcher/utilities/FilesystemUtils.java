@@ -1,7 +1,5 @@
 package io.github.filesystemwatcher.utilities;
 
-import lombok.Value;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -9,6 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Set;
 import java.util.function.Supplier;
+import lombok.Value;
 
 @Value
 public class FilesystemUtils {
@@ -36,7 +35,7 @@ public class FilesystemUtils {
         return TryIO.with(() -> Files.createTempDirectory(prefix));
     }
 
-    //TODO simplify the signature
+    // TODO simplify the signature
     public static Path createLink(Path linkTarget, String linkName, Path linkPlace) {
         return TryIO.with(() -> Files.createSymbolicLink(linkPlace.resolve(linkName), linkTarget));
     }

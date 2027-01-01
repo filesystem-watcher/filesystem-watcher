@@ -1,11 +1,5 @@
 package io.github.filesystemwatcher;
 
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileVisitResult;
@@ -16,6 +10,11 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Builder
@@ -50,6 +49,7 @@ public class FilesystemReader implements FilesystemNotifier {
 
         private final Path watchedPatch;
         private final FilesystemConstraints constraints;
+
         @Getter
         private final List<FilesystemEvent> events = new ArrayList<>();
 

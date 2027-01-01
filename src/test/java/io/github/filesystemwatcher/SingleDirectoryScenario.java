@@ -1,28 +1,29 @@
 package io.github.filesystemwatcher;
 
+import static io.github.filesystemwatcher.FilesystemEventType.*;
+
 import io.github.filesystemwatcher.utilities.FilesystemUtils;
 import io.github.filesystemwatcher.utilities.WatchCoordinator;
 import io.github.filesystemwatcher.utilities.WatchImplementation;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-
-import static io.github.filesystemwatcher.FilesystemEventType.*;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 enum SingleDirectoryScenario implements Scenario {
-
     DIRECTORY_CREATE(SingleDirectoryScenario::create, WatchImplementation.all()),
     DIRECTORY_DELETE(SingleDirectoryScenario::delete, WatchImplementation.all()),
     DIRECTORY_RENAME(SingleDirectoryScenario::rename, WatchImplementation.all()),
-    DIRECTORY_ADD_POSIX_PERMISSIONS(SingleDirectoryScenario::addPermissions, WatchImplementation.nativeWithPosixPermissions()),
-    DIRECTORY_REMOVE_POSIX_PERMISSIONS(SingleDirectoryScenario::removePermissions, WatchImplementation.nativeWithPosixPermissions()),
-    DIRECTORY_SET_SAME_PERMISSIONS(SingleDirectoryScenario::setSamePermissions, WatchImplementation.nativeWithPosixPermissions());
+    DIRECTORY_ADD_POSIX_PERMISSIONS(
+            SingleDirectoryScenario::addPermissions, WatchImplementation.nativeWithPosixPermissions()),
+    DIRECTORY_REMOVE_POSIX_PERMISSIONS(
+            SingleDirectoryScenario::removePermissions, WatchImplementation.nativeWithPosixPermissions()),
+    DIRECTORY_SET_SAME_PERMISSIONS(
+            SingleDirectoryScenario::setSamePermissions, WatchImplementation.nativeWithPosixPermissions());
 
     private final Scenario scenario;
 
@@ -47,10 +48,7 @@ enum SingleDirectoryScenario implements Scenario {
         coordinator.setupCompleted();
 
         FilesystemUtils.delete(created);
-        return Arrays.asList(
-                FilesystemEvent.of(created, INITIAL),
-                FilesystemEvent.of(created, DELETED)
-        );
+        return Arrays.asList(FilesystemEvent.of(created, INITIAL), FilesystemEvent.of(created, DELETED));
     }
 
     private static List<FilesystemEvent> rename(Path base, WatchCoordinator coordinator) {
@@ -62,8 +60,7 @@ enum SingleDirectoryScenario implements Scenario {
         return Arrays.asList(
                 FilesystemEvent.of(created, INITIAL),
                 FilesystemEvent.of(created, DELETED),
-                FilesystemEvent.of(moved, CREATED)
-        );
+                FilesystemEvent.of(moved, CREATED));
     }
 
     private static List<FilesystemEvent> addPermissions(Path base, WatchCoordinator coordinator) {
@@ -73,10 +70,7 @@ enum SingleDirectoryScenario implements Scenario {
         Set<PosixFilePermission> permissions = FilesystemUtils.getPosixFilePermissions(created);
         permissions.add(PosixFilePermission.OTHERS_EXECUTE);
         FilesystemUtils.setPosixFilePermissions(created, permissions);
-        return Arrays.asList(
-                FilesystemEvent.of(created, INITIAL),
-                FilesystemEvent.of(created, MODIFIED)
-        );
+        return Arrays.asList(FilesystemEvent.of(created, INITIAL), FilesystemEvent.of(created, MODIFIED));
     }
 
     private static List<FilesystemEvent> removePermissions(Path base, WatchCoordinator coordinator) {
@@ -87,13 +81,11 @@ enum SingleDirectoryScenario implements Scenario {
         PosixFilePermission toRemove = permissions.stream()
                 .filter(permission -> !permission.toString().startsWith("OWNER"))
                 .findAny()
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Cannot remove POSIX attribute, because given path=%s have all them set to false", created)));
+                .orElseThrow(() -> new IllegalArgumentException(String.format(
+                        "Cannot remove POSIX attribute, because given path=%s have all them set to false", created)));
         permissions.remove(toRemove);
         FilesystemUtils.setPosixFilePermissions(created, permissions);
-        return Arrays.asList(
-                FilesystemEvent.of(created, INITIAL),
-                FilesystemEvent.of(created, MODIFIED)
-        );
+        return Arrays.asList(FilesystemEvent.of(created, INITIAL), FilesystemEvent.of(created, MODIFIED));
     }
 
     private static List<FilesystemEvent> setSamePermissions(Path base, WatchCoordinator coordinator) {
@@ -103,9 +95,6 @@ enum SingleDirectoryScenario implements Scenario {
         Set<PosixFilePermission> permissions = FilesystemUtils.getPosixFilePermissions(created);
         FilesystemUtils.setPosixFilePermissions(created, permissions);
 
-        return Arrays.asList(
-                FilesystemEvent.of(created, INITIAL),
-                FilesystemEvent.of(created, MODIFIED)
-        );
+        return Arrays.asList(FilesystemEvent.of(created, INITIAL), FilesystemEvent.of(created, MODIFIED));
     }
 }

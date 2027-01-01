@@ -1,9 +1,8 @@
 package io.github.filesystemwatcher;
 
-import org.junit.jupiter.api.AfterEach;
-
 import java.nio.file.Path;
 import java.util.function.Consumer;
+import org.junit.jupiter.api.AfterEach;
 
 abstract class AbstractMonitorTest {
 

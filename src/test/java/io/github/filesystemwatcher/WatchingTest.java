@@ -1,14 +1,10 @@
 package io.github.filesystemwatcher;
 
+import static io.github.filesystemwatcher.FilesystemEventType.MODIFIED;
+
 import io.github.filesystemwatcher.utilities.AwaitilityUtils;
 import io.github.filesystemwatcher.utilities.WatchCoordinator;
 import io.github.filesystemwatcher.utilities.WatchImplementation;
-import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -22,17 +18,22 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static io.github.filesystemwatcher.FilesystemEventType.MODIFIED;
+import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class WatchingTest {
 
     @ParameterizedTest
     @MethodSource("scenarios")
-    void shouldWatchCorrectlyChangesInAllScenarios(Scenario scenario, @TempDir Path temporaryDirectory) throws InterruptedException, ExecutionException {
-        //when
+    void shouldWatchCorrectlyChangesInAllScenarios(Scenario scenario, @TempDir Path temporaryDirectory)
+            throws InterruptedException, ExecutionException {
+        // when
         WatchCoordinator coordinator = new WatchCoordinator();
-        Future<List<FilesystemEvent>> futureEvents = Executors.newSingleThreadExecutor().submit(() -> scenario.apply(temporaryDirectory, coordinator));
+        Future<List<FilesystemEvent>> futureEvents =
+                Executors.newSingleThreadExecutor().submit(() -> scenario.apply(temporaryDirectory, coordinator));
         coordinator.awaitSetup();
 
         List<FilesystemEvent> receivedEvents = Collections.synchronizedList(new ArrayList<>());
@@ -41,11 +42,11 @@ class WatchingTest {
                 .watchedConstraints(FilesystemConstraints.DEFAULT.withRecursive(true))
                 .watchedConsumer(receivedEvents::add)
                 .build();
-        //when
+        // when
         monitor.startWatching();
         coordinator.watcherCompleted();
 
-        //then
+        // then
         List<FilesystemEvent> filesystemEvents = withoutPlatformDependentModifications(futureEvents.get());
         filesystemEvents.forEach(event -> AwaitilityUtils.awaitForElement(receivedEvents, event));
         Assertions.assertThat(withoutPlatformDependentModifications(withoutRepeatedModifications(receivedEvents)))
@@ -63,7 +64,8 @@ class WatchingTest {
             return false;
         }
         return !WatchImplementation.detectsModificationsWithinSecond()
-                || WatchImplementation.reportsDirectoryContentChangesAsModifications() && Files.isDirectory(event.getPath());
+                || WatchImplementation.reportsDirectoryContentChangesAsModifications()
+                        && Files.isDirectory(event.getPath());
     }
 
     // One write can be reported as one or more modifications, depending on timing.

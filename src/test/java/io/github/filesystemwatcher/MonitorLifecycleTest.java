@@ -1,12 +1,11 @@
 package io.github.filesystemwatcher;
 
+import static io.github.filesystemwatcher.FilesystemEventType.CREATED;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
 import io.github.filesystemwatcher.utilities.AwaitilityUtils;
 import io.github.filesystemwatcher.utilities.FilesystemUtils;
-import org.assertj.core.api.Assertions;
-import org.awaitility.Awaitility;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.io.UncheckedIOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -19,16 +18,16 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static io.github.filesystemwatcher.FilesystemEventType.CREATED;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import org.assertj.core.api.Assertions;
+import org.awaitility.Awaitility;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class MonitorLifecycleTest {
 
     @Test
     void shouldWatchAgainAfterRestart(@TempDir Path directory) {
-        //given
+        // given
         List<FilesystemEvent> receivedEvents = Collections.synchronizedList(new ArrayList<>());
         FilesystemNotifier monitor = FilesystemMonitor.builder()
                 .watchedPath(directory)
@@ -37,12 +36,12 @@ class MonitorLifecycleTest {
         monitor.startWatching();
         monitor.stopWatching();
 
-        //when
+        // when
         monitor.startWatching();
         try {
             Path file = FilesystemUtils.createFile(directory, "file.txt");
 
-            //then
+            // then
             AwaitilityUtils.awaitForElement(receivedEvents, FilesystemEvent.of(file, CREATED));
         } finally {
             monitor.stopWatching();
@@ -53,7 +52,7 @@ class MonitorLifecycleTest {
     void shouldAllowStopBeforeStart(@TempDir Path directory) {
         FilesystemNotifier monitor = FilesystemMonitor.builder()
                 .watchedPath(directory)
-                .watchedConsumer(event -> { })
+                .watchedConsumer(event -> {})
                 .build();
 
         Assertions.assertThatCode(monitor::stopWatching).doesNotThrowAnyException();
@@ -61,23 +60,23 @@ class MonitorLifecycleTest {
 
     @Test
     void shouldLeaveNoThreadsBehindWhenWatchedPathIsMissing(@TempDir Path directory) {
-        //given
+        // given
         Set<Thread> threadsBefore = watcherThreads();
         FilesystemNotifier monitor = FilesystemMonitor.builder()
                 .watchedPath(directory.resolve("missing"))
-                .watchedConsumer(event -> { })
+                .watchedConsumer(event -> {})
                 .build();
 
-        //when
+        // when
         Assertions.assertThatThrownBy(monitor::startWatching).isInstanceOf(IllegalStateException.class);
 
-        //then
+        // then
         awaitNoNewWatcherThreads(threadsBefore);
     }
 
     @Test
     void shouldLeaveNoThreadsBehindWhenInitialScanFails(@TempDir Path directory) {
-        //given
+        // given
         assumeTrue(FileSystems.getDefault().supportedFileAttributeViews().contains("posix"), "needs POSIX permissions");
         Path unreadable = FilesystemUtils.createDirectory(directory, "unreadable");
         FilesystemUtils.setPosixFilePermissions(unreadable, EnumSet.noneOf(PosixFilePermission.class));
@@ -87,13 +86,13 @@ class MonitorLifecycleTest {
             FilesystemNotifier monitor = FilesystemMonitor.builder()
                     .watchedPath(directory)
                     .watchedConstraints(FilesystemConstraints.DEFAULT.withRecursive(true))
-                    .watchedConsumer(event -> { })
+                    .watchedConsumer(event -> {})
                     .build();
 
-            //when
+            // when
             Assertions.assertThatThrownBy(monitor::startWatching).isInstanceOf(UncheckedIOException.class);
 
-            //then
+            // then
             awaitNoNewWatcherThreads(threadsBefore);
         } finally {
             FilesystemUtils.setPosixFilePermissions(unreadable, EnumSet.allOf(PosixFilePermission.class));
@@ -109,7 +108,8 @@ class MonitorLifecycleTest {
     private static Set<Thread> watcherThreads() {
         return Thread.getAllStackTraces().keySet().stream()
                 .filter(Thread::isAlive)
-                .filter(thread -> thread.getName().startsWith("FilesystemMonitor") || thread.getName().startsWith("FileSystemWatch"))
+                .filter(thread -> thread.getName().startsWith("FilesystemMonitor")
+                        || thread.getName().startsWith("FileSystemWatch"))
                 .collect(Collectors.toSet());
     }
 }

@@ -1,9 +1,7 @@
 package io.github.filesystemwatcher;
 
-import lombok.Builder;
-import lombok.Value;
-import lombok.experimental.NonFinal;
-import lombok.extern.slf4j.Slf4j;
+import static io.github.filesystemwatcher.FilesystemEventType.*;
+import static java.nio.file.StandardWatchEventKinds.*;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -20,9 +18,10 @@ import java.util.concurrent.Future;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import static io.github.filesystemwatcher.FilesystemEventType.*;
-import static java.nio.file.StandardWatchEventKinds.*;
+import lombok.Builder;
+import lombok.Value;
+import lombok.experimental.NonFinal;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Builder
@@ -45,6 +44,7 @@ public class FilesystemWatcher implements FilesystemNotifier {
 
     @NonFinal
     private Future<?> consumer;
+
     @NonFinal
     private Future<?> producer;
 
@@ -161,7 +161,9 @@ public class FilesystemWatcher implements FilesystemNotifier {
             log.debug("Watched event: {} {}", watchEvent.kind(), watchEvent.context());
 
             if (watchEvent.kind() == OVERFLOW) {
-                log.error("OVERFLOW watchEvent occurred {} times. Operating system queue was overflowed. File events could be lost.", watchEvent.count());
+                log.error(
+                        "OVERFLOW watchEvent occurred {} times. Operating system queue was overflowed. File events could be lost.",
+                        watchEvent.count());
                 continue;
             }
 
@@ -243,8 +245,10 @@ public class FilesystemWatcher implements FilesystemNotifier {
 
     static WatchEvent.Modifier[] fasterPollingOnOlderJdks() {
         try {
-            Object high = Class.forName("com.sun.nio.file.SensitivityWatchEventModifier").getField("HIGH").get(null);
-            return new WatchEvent.Modifier[]{(WatchEvent.Modifier) high};
+            Object high = Class.forName("com.sun.nio.file.SensitivityWatchEventModifier")
+                    .getField("HIGH")
+                    .get(null);
+            return new WatchEvent.Modifier[] {(WatchEvent.Modifier) high};
         } catch (ReflectiveOperationException | ClassCastException e) {
             return new WatchEvent.Modifier[0];
         }
@@ -252,7 +256,7 @@ public class FilesystemWatcher implements FilesystemNotifier {
 
     @Value
     private static class WatchableUtility {
-        private static final WatchEvent.Kind[] ALL_EVENT_KINDS = new WatchEvent.Kind[]{ENTRY_CREATE, ENTRY_DELETE, ENTRY_MODIFY, OVERFLOW};
+        private static final WatchEvent.Kind[] ALL_EVENT_KINDS = {ENTRY_CREATE, ENTRY_DELETE, ENTRY_MODIFY, OVERFLOW};
         private static final WatchEvent.Modifier[] FASTER_POLLING_ON_OLDER_JDKS = fasterPollingOnOlderJdks();
 
         private final WatchService watchService = createWatchService();
