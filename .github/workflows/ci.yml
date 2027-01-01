@@ -16,7 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        java: ${{ fromJSON(github.event_name == 'pull_request' && '[21]' || '[8, 11, 21]') }}
+        # Pull requests test JDK 21 only, except Dependabot's: a dependency update may drop Java 8.
+        java: ${{ fromJSON(github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && '[21]' || '[8, 11, 21]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
