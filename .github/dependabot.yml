@@ -9,6 +9,14 @@ updates:
       maven:
         patterns: ["*"]
         update-types: [minor, patch]
+    # Both are breaking changes, so revisit them for the next major version of this library.
+    ignore:
+      # slf4j 2 can't use logging backends built for 1.x, so users on those would silently lose all logs.
+      - dependency-name: "org.slf4j:*"
+        update-types: ["version-update:semver-major"]
+      # JUnit 6 needs Java 17.
+      - dependency-name: "org.junit:junit-bom"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
