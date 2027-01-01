@@ -2,9 +2,6 @@ package io.github.filesystemwatcher;
 
 import io.github.filesystemwatcher.threads.FilesystemMonitorThreadFactory;
 import io.github.filesystemwatcher.threads.LoggingExecutorService;
-import lombok.Builder;
-import lombok.extern.slf4j.Slf4j;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -13,6 +10,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import lombok.Builder;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Builder
@@ -20,6 +19,7 @@ public class FilesystemMonitor implements FilesystemNotifier {
 
     private final Path watchedPath;
     private final Consumer<FilesystemEvent> watchedConsumer;
+
     @Builder.Default
     private final FilesystemConstraints watchedConstraints = FilesystemConstraints.DEFAULT;
 
@@ -90,8 +90,7 @@ public class FilesystemMonitor implements FilesystemNotifier {
 
         private ExecutorService createExecutor(String role) {
             return new LoggingExecutorService(Executors.newSingleThreadExecutor(
-                    new FilesystemMonitorThreadFactory(FilesystemMonitor.class.getSimpleName() + role)
-            ));
+                    new FilesystemMonitorThreadFactory(FilesystemMonitor.class.getSimpleName() + role)));
         }
 
         private void consumeEvent(FilesystemEvent event) {

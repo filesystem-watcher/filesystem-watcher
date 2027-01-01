@@ -1,22 +1,21 @@
 package io.github.filesystemwatcher;
 
-import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class FilesystemWatcherLifecycleTest {
 
     private FilesystemWatcher watcher(Path path, ExecutorService producers, ExecutorService consumers) {
         return FilesystemWatcher.builder()
                 .watchedPath(path)
-                .watchedConsumer(event -> { })
+                .watchedConsumer(event -> {})
                 .watchedConstraints(FilesystemConstraints.DEFAULT)
                 .blockingQueue(new LinkedBlockingQueue<>())
                 .producersExecutor(producers)
@@ -33,7 +32,8 @@ class FilesystemWatcherLifecycleTest {
         try {
             Assertions.assertThatThrownBy(watcher::startWatching).isInstanceOf(RejectedExecutionException.class);
             Assertions.assertThat(consumers.isShutdown()).isTrue();
-            Assertions.assertThat(consumers.awaitTermination(5, TimeUnit.SECONDS)).isTrue();
+            Assertions.assertThat(consumers.awaitTermination(5, TimeUnit.SECONDS))
+                    .isTrue();
         } finally {
             watcher.stopWatching();
         }

@@ -2,15 +2,15 @@ package io.github.filesystemwatcher.utilities;
 
 import java.util.concurrent.CountDownLatch;
 
-public class  WatchCoordinator {
+public class WatchCoordinator {
     private final CountDownLatch watcherLatch = new CountDownLatch(1);
     private final CountDownLatch setupLatch = new CountDownLatch(1);
 
-    public void watcherCompleted(){
+    public void watcherCompleted() {
         watcherLatch.countDown();
     }
 
-    public void setupCompleted(){
+    public void setupCompleted() {
         setupLatch.countDown();
         awaitWatcher();
     }

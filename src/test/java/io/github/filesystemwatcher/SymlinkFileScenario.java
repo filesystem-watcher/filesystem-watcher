@@ -1,30 +1,32 @@
 package io.github.filesystemwatcher;
 
+import static io.github.filesystemwatcher.FilesystemEventType.*;
+
 import io.github.filesystemwatcher.utilities.FilesystemUtils;
 import io.github.filesystemwatcher.utilities.WatchCoordinator;
 import io.github.filesystemwatcher.utilities.WatchImplementation;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-
-import static io.github.filesystemwatcher.FilesystemEventType.*;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 enum SymlinkFileScenario implements Scenario {
-
     SYMLINK_FILE_CREATE(SymlinkFileScenario::create, WatchImplementation.all()),
     SYMLINK_FILE_DELETE(SymlinkFileScenario::delete, WatchImplementation.all()),
     SYMLINK_FILE_MODIFY_CONTENT(SymlinkFileScenario::modifyContent, WatchImplementation.all()),
-    SYMLINK_FILE_ADD_POSIX_PERMISSIONS(SymlinkFileScenario::addPermissions, WatchImplementation.nativeWithPosixPermissions()),
-    SYMLINK_FILE_REMOVE_POSIX_PERMISSIONS(SymlinkFileScenario::removePermissions, WatchImplementation.nativeWithPosixPermissions()),
-    SYMLINK_FILE_SET_SAME_PERMISSIONS(SymlinkFileScenario::setSamePermissions, WatchImplementation.nativeWithPosixPermissions());
+    SYMLINK_FILE_ADD_POSIX_PERMISSIONS(
+            SymlinkFileScenario::addPermissions, WatchImplementation.nativeWithPosixPermissions()),
+    SYMLINK_FILE_REMOVE_POSIX_PERMISSIONS(
+            SymlinkFileScenario::removePermissions, WatchImplementation.nativeWithPosixPermissions()),
+    SYMLINK_FILE_SET_SAME_PERMISSIONS(
+            SymlinkFileScenario::setSamePermissions, WatchImplementation.nativeWithPosixPermissions());
 
     private final Scenario scenario;
+
     @Getter
     private final List<WatchImplementation> implementations;
 
@@ -39,10 +41,7 @@ enum SymlinkFileScenario implements Scenario {
         coordinator.setupCompleted();
 
         Path created = FilesystemUtils.createFile(base, "test.txt");
-        return Arrays.asList(
-                FilesystemEvent.of(symlink, INITIAL),
-                FilesystemEvent.of(created, CREATED)
-        );
+        return Arrays.asList(FilesystemEvent.of(symlink, INITIAL), FilesystemEvent.of(created, CREATED));
     }
 
     private static List<FilesystemEvent> delete(Path base, WatchCoordinator coordinator) {
@@ -54,8 +53,7 @@ enum SymlinkFileScenario implements Scenario {
         return Arrays.asList(
                 FilesystemEvent.of(symlink, INITIAL),
                 FilesystemEvent.of(created, INITIAL),
-                FilesystemEvent.of(created, DELETED)
-        );
+                FilesystemEvent.of(created, DELETED));
     }
 
     private static List<FilesystemEvent> modifyContent(Path base, WatchCoordinator coordinator) {
@@ -68,8 +66,7 @@ enum SymlinkFileScenario implements Scenario {
         return Arrays.asList(
                 FilesystemEvent.of(created, INITIAL),
                 FilesystemEvent.of(symlink, INITIAL),
-                FilesystemEvent.of(created, MODIFIED)
-        );
+                FilesystemEvent.of(created, MODIFIED));
     }
 
     private static List<FilesystemEvent> addPermissions(Path base, WatchCoordinator coordinator) {
@@ -83,8 +80,7 @@ enum SymlinkFileScenario implements Scenario {
         return Arrays.asList(
                 FilesystemEvent.of(created, INITIAL),
                 FilesystemEvent.of(symlink, INITIAL),
-                FilesystemEvent.of(created, MODIFIED)
-        );
+                FilesystemEvent.of(created, MODIFIED));
     }
 
     private static List<FilesystemEvent> removePermissions(Path base, WatchCoordinator coordinator) {
@@ -96,14 +92,14 @@ enum SymlinkFileScenario implements Scenario {
         PosixFilePermission toRemove = permissions.stream()
                 .filter(permission -> !permission.toString().startsWith("OWNER"))
                 .findAny()
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Cannot remove POSIX attribute, because given path=%s have all them set to false", created)));
+                .orElseThrow(() -> new IllegalArgumentException(String.format(
+                        "Cannot remove POSIX attribute, because given path=%s have all them set to false", created)));
         permissions.remove(toRemove);
         FilesystemUtils.setPosixFilePermissions(created, permissions);
         return Arrays.asList(
                 FilesystemEvent.of(created, INITIAL),
                 FilesystemEvent.of(symlink, INITIAL),
-                FilesystemEvent.of(created, MODIFIED)
-        );
+                FilesystemEvent.of(created, MODIFIED));
     }
 
     private static List<FilesystemEvent> setSamePermissions(Path base, WatchCoordinator coordinator) {
@@ -117,7 +113,6 @@ enum SymlinkFileScenario implements Scenario {
         return Arrays.asList(
                 FilesystemEvent.of(created, INITIAL),
                 FilesystemEvent.of(symlink, INITIAL),
-                FilesystemEvent.of(created, MODIFIED)
-        );
+                FilesystemEvent.of(created, MODIFIED));
     }
 }

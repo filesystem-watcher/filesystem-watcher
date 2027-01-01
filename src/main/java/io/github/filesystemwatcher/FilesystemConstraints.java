@@ -1,9 +1,6 @@
 package io.github.filesystemwatcher;
 
-import lombok.Builder;
-import lombok.RequiredArgsConstructor;
-import lombok.Value;
-import lombok.With;
+import static io.github.filesystemwatcher.FilesystemEventType.DELETED;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -17,8 +14,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
-
-import static io.github.filesystemwatcher.FilesystemEventType.DELETED;
+import lombok.Builder;
+import lombok.RequiredArgsConstructor;
+import lombok.Value;
+import lombok.With;
 
 @Value
 @Builder
@@ -35,7 +34,8 @@ public class FilesystemConstraints implements Predicate<FilesystemEvent> {
         private final Predicate<BasicFileAttributes> predicate;
     }
 
-    public static final FilesystemConstraints DEFAULT = FilesystemConstraints.builder().build()
+    public static final FilesystemConstraints DEFAULT = FilesystemConstraints.builder()
+            .build()
             .withFilenamePatterns(Collections.emptyList())
             .withFilenameSubstrings(Collections.emptyList())
             .withFileTypes(Collections.emptyList())
@@ -67,7 +67,8 @@ public class FilesystemConstraints implements Predicate<FilesystemEvent> {
         }
 
         if (!filenamePatterns.isEmpty()) {
-            if (filenamePatterns.stream().noneMatch(pattern -> pattern.matcher(filename).matches())) {
+            if (filenamePatterns.stream()
+                    .noneMatch(pattern -> pattern.matcher(filename).matches())) {
                 return false;
             }
         }
@@ -87,5 +88,4 @@ public class FilesystemConstraints implements Predicate<FilesystemEvent> {
             throw new UncheckedIOException(e);
         }
     }
-
 }

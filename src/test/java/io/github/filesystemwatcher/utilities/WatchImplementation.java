@@ -1,8 +1,5 @@
 package io.github.filesystemwatcher.utilities;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileSystems;
@@ -11,6 +8,8 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public enum WatchImplementation {
@@ -34,7 +33,8 @@ public enum WatchImplementation {
     }
 
     public static List<WatchImplementation> nativeWithPosixPermissions() {
-        boolean posixPermissions = FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
+        boolean posixPermissions =
+                FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
         return posixPermissions ? Collections.singletonList(NATIVE) : Collections.emptyList();
     }
 

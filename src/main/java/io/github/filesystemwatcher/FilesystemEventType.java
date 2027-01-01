@@ -1,13 +1,12 @@
 package io.github.filesystemwatcher;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-
 import java.nio.file.StandardWatchEventKinds;
 import java.nio.file.WatchEvent;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public enum FilesystemEventType {
@@ -16,7 +15,8 @@ public enum FilesystemEventType {
     DELETED,
     MODIFIED;
 
-    private static final Map<WatchEvent.Kind, FilesystemEventType> CORRESPONDING_WATCH_KINDS = correspondingWatchKinds();
+    private static final Map<WatchEvent.Kind, FilesystemEventType> CORRESPONDING_WATCH_KINDS =
+            correspondingWatchKinds();
 
     private static Map<WatchEvent.Kind, FilesystemEventType> correspondingWatchKinds() {
         Map<WatchEvent.Kind, FilesystemEventType> kinds = new HashMap<>();

@@ -1,31 +1,33 @@
 package io.github.filesystemwatcher;
 
+import static io.github.filesystemwatcher.FilesystemEventType.*;
+
 import io.github.filesystemwatcher.utilities.FilesystemUtils;
 import io.github.filesystemwatcher.utilities.WatchCoordinator;
 import io.github.filesystemwatcher.utilities.WatchImplementation;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermission;
-import java.util.Arrays;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
-import static io.github.filesystemwatcher.FilesystemEventType.*;
-
 @RequiredArgsConstructor
 enum RecursiveDirectoryScenario implements Scenario {
-
     RECURSIVE_DIRECTORY_CREATE(RecursiveDirectoryScenario::create, WatchImplementation.all()),
     RECURSIVE_DIRECTORY_DELETE(RecursiveDirectoryScenario::delete, WatchImplementation.all()),
     RECURSIVE_DIRECTORY_RENAME(RecursiveDirectoryScenario::rename, WatchImplementation.all()),
-    RECURSIVE_DIRECTORY_ADD_POSIX_PERMISSIONS(RecursiveDirectoryScenario::addPermissions, WatchImplementation.nativeWithPosixPermissions()),
-    RECURSIVE_DIRECTORY_REMOVE_POSIX_PERMISSIONS(RecursiveDirectoryScenario::removePermissions, WatchImplementation.nativeWithPosixPermissions()),
-    RECURSIVE_DIRECTORY_SET_SAME_PERMISSIONS(RecursiveDirectoryScenario::setSamePermissions, WatchImplementation.nativeWithPosixPermissions());
+    RECURSIVE_DIRECTORY_ADD_POSIX_PERMISSIONS(
+            RecursiveDirectoryScenario::addPermissions, WatchImplementation.nativeWithPosixPermissions()),
+    RECURSIVE_DIRECTORY_REMOVE_POSIX_PERMISSIONS(
+            RecursiveDirectoryScenario::removePermissions, WatchImplementation.nativeWithPosixPermissions()),
+    RECURSIVE_DIRECTORY_SET_SAME_PERMISSIONS(
+            RecursiveDirectoryScenario::setSamePermissions, WatchImplementation.nativeWithPosixPermissions());
 
     private final Scenario scenario;
+
     @Getter
     private final List<WatchImplementation> implementations;
 
@@ -42,7 +44,6 @@ enum RecursiveDirectoryScenario implements Scenario {
         coordinator.setupCompleted();
 
         Path recursiveDirectory = FilesystemUtils.createFile(third, "recursive");
-
 
         List<FilesystemEvent> initial = new ArrayList<>(Arrays.asList(
                 FilesystemEvent.of(first, INITIAL),
@@ -79,8 +80,8 @@ enum RecursiveDirectoryScenario implements Scenario {
         return initial;
     }
 
-    //TODO move not empty dir?
-    //TODO copy?
+    // TODO move not empty dir?
+    // TODO copy?
     private static List<FilesystemEvent> rename(Path base, WatchCoordinator coordinator) {
         Path first = FilesystemUtils.createDirectory(base, "first");
         Path second = FilesystemUtils.createDirectory(first, "second");
@@ -120,8 +121,7 @@ enum RecursiveDirectoryScenario implements Scenario {
                 FilesystemEvent.of(second, INITIAL),
                 FilesystemEvent.of(third, INITIAL),
                 FilesystemEvent.of(recursiveDirectory, INITIAL),
-                FilesystemEvent.of(recursiveDirectory, MODIFIED)
-        );
+                FilesystemEvent.of(recursiveDirectory, MODIFIED));
     }
 
     private static List<FilesystemEvent> removePermissions(Path base, WatchCoordinator coordinator) {
@@ -135,7 +135,9 @@ enum RecursiveDirectoryScenario implements Scenario {
         PosixFilePermission toRemove = permissions.stream()
                 .filter(permission -> !permission.toString().startsWith("OWNER"))
                 .findAny()
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Cannot remove POSIX attribute, because given path=%s have all them set to false", recursiveDirectory)));
+                .orElseThrow(() -> new IllegalArgumentException(String.format(
+                        "Cannot remove POSIX attribute, because given path=%s have all them set to false",
+                        recursiveDirectory)));
         permissions.remove(toRemove);
         FilesystemUtils.setPosixFilePermissions(recursiveDirectory, permissions);
         return Arrays.asList(
@@ -143,8 +145,7 @@ enum RecursiveDirectoryScenario implements Scenario {
                 FilesystemEvent.of(second, INITIAL),
                 FilesystemEvent.of(third, INITIAL),
                 FilesystemEvent.of(recursiveDirectory, INITIAL),
-                FilesystemEvent.of(recursiveDirectory, MODIFIED)
-        );
+                FilesystemEvent.of(recursiveDirectory, MODIFIED));
     }
 
     private static List<FilesystemEvent> setSamePermissions(Path base, WatchCoordinator coordinator) {
@@ -162,7 +163,6 @@ enum RecursiveDirectoryScenario implements Scenario {
                 FilesystemEvent.of(second, INITIAL),
                 FilesystemEvent.of(third, INITIAL),
                 FilesystemEvent.of(recursiveDirectory, INITIAL),
-                FilesystemEvent.of(recursiveDirectory, MODIFIED)
-        );
+                FilesystemEvent.of(recursiveDirectory, MODIFIED));
     }
 }
