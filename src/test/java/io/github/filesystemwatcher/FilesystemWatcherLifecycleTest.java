@@ -1,5 +1,6 @@
 package io.github.filesystemwatcher;
 
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -9,9 +10,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
-
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FilesystemWatcherLifecycleTest {
 
@@ -33,9 +31,9 @@ class FilesystemWatcherLifecycleTest {
         FilesystemWatcher watcher = watcher(directory, producers, consumers);
         producers.shutdown();
         try {
-            assertThrows(RejectedExecutionException.class, watcher::startWatching);
-            assertTrue(consumers.isShutdown());
-            assertTrue(consumers.awaitTermination(5, TimeUnit.SECONDS));
+            Assertions.assertThatThrownBy(watcher::startWatching).isInstanceOf(RejectedExecutionException.class);
+            Assertions.assertThat(consumers.isShutdown()).isTrue();
+            Assertions.assertThat(consumers.awaitTermination(5, TimeUnit.SECONDS)).isTrue();
         } finally {
             watcher.stopWatching();
         }
@@ -47,9 +45,9 @@ class FilesystemWatcherLifecycleTest {
         ExecutorService consumers = Executors.newSingleThreadExecutor();
         FilesystemWatcher watcher = watcher(directory.resolve("missing"), producers, consumers);
         try {
-            assertThrows(IllegalStateException.class, watcher::startWatching);
-            assertTrue(producers.isShutdown());
-            assertTrue(consumers.isShutdown());
+            Assertions.assertThatThrownBy(watcher::startWatching).isInstanceOf(IllegalStateException.class);
+            Assertions.assertThat(producers.isShutdown()).isTrue();
+            Assertions.assertThat(consumers.isShutdown()).isTrue();
         } finally {
             watcher.stopWatching();
         }
