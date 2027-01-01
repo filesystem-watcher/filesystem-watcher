@@ -28,9 +28,12 @@ On Windows, use `mvnw.cmd`.
 - One change per pull request, explaining what changes and why.
 - Run `./mvnw verify` before opening it.
 - CI and SonarCloud must pass.
+- Don't break the public API. `./mvnw verify` checks it against the last release and fails on an incompatible change. Breaking changes wait for the next major version.
 
 By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).
 
 ## Releasing (maintainers)
 
 Push a tag `vX.Y.Z`. GitHub Actions runs the full test matrix and, if it passes, publishes version `X.Y.Z` to Maven Central. It then creates a GitHub Release with notes generated from the merged pull requests.
+
+After a release, set `japicmp.baseline` in `pom.xml` to the released version. For a major version with intended breaking changes, set it to that new version once it's released, and skip the check until then with `-Djapicmp.skip`.
