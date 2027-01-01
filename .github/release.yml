@@ -1,0 +1,9 @@
+# Groups the generated GitHub Release notes.
+changelog:
+  categories:
+    - title: Changes
+      labels: ["*"]
+      exclude:
+        labels: [dependencies]
+    - title: Dependency updates
+      labels: [dependencies]
