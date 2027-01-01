@@ -33,4 +33,4 @@ By contributing, you agree that your contribution is licensed under the [MIT Lic
 
 ## Releasing (maintainers)
 
-Push a tag `vX.Y.Z`. GitHub Actions runs the full test matrix and, if it passes, publishes version `X.Y.Z` to Maven Central.
+Push a tag `vX.Y.Z`. GitHub Actions runs the full test matrix and, if it passes, publishes version `X.Y.Z` to Maven Central. It then creates a GitHub Release with notes generated from the merged pull requests.
